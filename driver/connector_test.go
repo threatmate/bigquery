@@ -147,3 +147,31 @@ func TestNewConnectorRefusesABadString(t *testing.T) {
 		}
 	}
 }
+
+// TestConnectorOptionsComeAfterTheString: an extra option overrides the same option set by the
+// string, because it is applied after it: here the endpoint.
+func TestConnectorOptionsComeAfterTheString(t *testing.T) {
+	fromString := &fakeBigQuery{}
+	stringServer := httptest.NewServer(fromString)
+	defer stringServer.Close()
+	fromOption := &fakeBigQuery{}
+	optionServer := httptest.NewServer(fromOption)
+	defer optionServer.Close()
+
+	connector, err := NewConnector("bigquery://the-project/the_dataset?disable_auth=true&endpoint="+stringServer.URL, option.WithEndpoint(optionServer.URL))
+	if err != nil {
+		t.Fatalf("NewConnector: %v", err)
+	}
+	db := sql.OpenDB(connector)
+	defer db.Close()
+
+	if got := queryOne(t, db); got != 1 {
+		t.Fatalf("got %d, want 1", got)
+	}
+	if authorizations, _ := fromOption.seen(); len(authorizations) == 0 {
+		t.Fatal("the query did not go to the option's endpoint")
+	}
+	if authorizations, _ := fromString.seen(); len(authorizations) != 0 {
+		t.Fatalf("the string's endpoint saw %d requests; the option should have replaced it", len(authorizations))
+	}
+}
