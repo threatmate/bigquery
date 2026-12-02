@@ -1,6 +1,6 @@
 module gorm.io/driver/bigquery
 
-go 1.20
+go 1.27.4
 
 require (
 	cloud.google.com/go/bigquery v1.57.1
