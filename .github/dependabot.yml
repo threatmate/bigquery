@@ -1,0 +1,38 @@
+# Dependabot keeps this repository's dependencies current, as in the threatmate repository.
+#
+# Updates are checked weekly and grouped into one pull request per ecosystem. A new release
+# waits 7 days (cooldown) before Dependabot proposes it, so a compromised or broken release is
+# usually pulled before it reaches us. Security updates for a known vulnerability are not held
+# back by the cooldown.
+#
+# Dependabot reads this file from the default branch only, and opens its pull requests against
+# that branch. On a fork, version updates also have to be switched on in the repository's
+# settings; this file alone does not start them.
+
+version: 2
+updates:
+  - package-ecosystem: "gomod"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    groups:
+      go-dependencies:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 5
