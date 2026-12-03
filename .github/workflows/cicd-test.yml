@@ -1,0 +1,62 @@
+name: CICD Test
+on:
+  push:
+    branches:
+      # The branches releases are tagged from (FORK.md).
+      - tm/consume-*
+    tags:
+      - "v*"
+  pull_request:
+
+# Every job reads the repository and nothing else. This repository is public: a pull request
+# from a fork runs with a read-only token and no secrets, and these jobs need neither. Never
+# switch a trigger to pull_request_target, which runs a fork's code with this repository's
+# token and secrets.
+permissions:
+  contents: read
+
+# Cancel a pull request's superseded runs. A push or tag run always finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: 'go.mod'
+          # No Go cache. A tag run must start clean, and a cache restored from another
+          # run is a way in (cache poisoning). This repository is small enough to build
+          # cold in seconds.
+          cache: false
+      - name: Go mod
+        run: go mod tidy
+      # Fails when go mod tidy or go fmt changed anything.
+      - name: Format
+        run: ( make format || /bin/true ) && git diff ; count=$( git diff | wc -l ) && test "${count}" -eq 0
+      - name: StaticCheck
+        run: make staticcheck
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: 'go.mod'
+          cache: false  # See the lint job.
+      - name: Test
+        run: make test

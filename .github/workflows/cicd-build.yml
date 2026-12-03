@@ -1,0 +1,34 @@
+name: CICD Build
+on:
+  push:
+    branches:
+      # The branches releases are tagged from (FORK.md).
+      - tm/consume-*
+    tags:
+      - "v*"
+  pull_request:
+
+# See cicd-test.yml: read-only, no secrets, never pull_request_target.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: 'go.mod'
+          cache: false  # See cicd-test.yml.
+      - name: Build
+        run: make cicd-build
