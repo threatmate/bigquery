@@ -15,8 +15,8 @@ type bigQuerySource interface {
 type bigQueryRowIteratorSource struct {
 	iterator      *bigquery.RowIterator
 	schemaAdaptor adaptor.SchemaAdaptor
-	prevValues []bigquery.Value
-	prevError error
+	prevValues    []bigquery.Value
+	prevError     error
 }
 
 func (source *bigQueryRowIteratorSource) GetSchema() bigQuerySchema {

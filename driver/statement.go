@@ -202,10 +202,8 @@ func buildParameterFromNamedValue(namedValue driver.NamedValue, parameters []big
 
 func convertParameters(args []driver.NamedValue) []driver.Value {
 	var values []driver.Value
-	if args != nil {
-		for _, arg := range args {
-			values = append(values, arg)
-		}
+	for _, arg := range args {
+		values = append(values, arg)
 	}
 	return values
 }

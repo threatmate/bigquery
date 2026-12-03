@@ -3,14 +3,12 @@ package driver
 import (
 	"database/sql/driver"
 	"google.golang.org/api/iterator"
-	"gorm.io/driver/bigquery/adaptor"
 	"io"
 )
 
 type bigQueryRows struct {
-	source  bigQuerySource
-	schema  bigQuerySchema
-	adaptor adaptor.SchemaAdaptor
+	source bigQuerySource
+	schema bigQuerySchema
 }
 
 func (rows *bigQueryRows) ensureSchema() {

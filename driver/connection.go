@@ -55,6 +55,7 @@ func (connection *BigQueryConnection) Query(query string, args []driver.Value) (
 		return nil, nil
 	}
 
+	//lint:ignore SA1019 This path still drops the caller's context; passing it through (QueryContext) is a separate change.
 	return statement.Query(args)
 }
 
