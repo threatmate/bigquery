@@ -1,11 +1,12 @@
 module gorm.io/driver/bigquery
 
-go 1.20
+go 1.27.4
 
 require (
 	cloud.google.com/go/bigquery v1.57.1
 	github.com/sirupsen/logrus v1.9.1
 	github.com/stretchr/testify v1.8.4
+	golang.org/x/oauth2 v0.15.0
 	google.golang.org/api v0.155.0
 	gorm.io/gorm v1.25.5
 )
@@ -51,7 +52,6 @@ require (
 	golang.org/x/crypto v0.17.0 // indirect
 	golang.org/x/mod v0.14.0 // indirect
 	golang.org/x/net v0.19.0 // indirect
-	golang.org/x/oauth2 v0.15.0 // indirect
 	golang.org/x/sync v0.6.0 // indirect
 	golang.org/x/sys v0.16.0 // indirect
 	golang.org/x/text v0.14.0 // indirect

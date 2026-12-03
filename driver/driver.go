@@ -36,6 +36,42 @@ func (b bigQueryDriver) Open(uri string) (driver.Conn, error) {
 		return nil, err
 	}
 
+	return openConnection(config, nil)
+}
+
+// Connector is a database/sql connector for one BigQuery connection string whose clients are built
+// with extra client options. sql.OpenDB(connector) gives a pool to set as Config.Conn.
+type Connector struct {
+	config *bigQueryConfig
+	extra  []option.ClientOption
+}
+
+// NewConnector returns a connector for a BigQuery connection string (the grammar Open takes) whose
+// clients get extraOptions after the options the string sets. It lets a caller authenticate in ways
+// a connection string can't express, such as an impersonated token source
+// (option.WithTokenSource). An option given here doesn't reliably override one the string sets:
+// which of two credentials the client library uses depends on its version (some prefer
+// credential_file and credential_json to a token source), so when extraOptions carries credentials,
+// pass a string that sets none of credential_file, credential_json and disable_auth.
+func NewConnector(uri string, extraOptions ...option.ClientOption) (*Connector, error) {
+	config, err := configFromUri(uri)
+	if err != nil {
+		return nil, err
+	}
+	return &Connector{config: config, extra: append([]option.ClientOption(nil), extraOptions...)}, nil
+}
+
+// Connect opens one connection, with its own client, as Open does.
+func (c *Connector) Connect(context.Context) (driver.Conn, error) {
+	return openConnection(c.config, c.extra)
+}
+
+// Driver returns the driver Open belongs to.
+func (c *Connector) Driver() driver.Driver {
+	return bigQueryDriver{}
+}
+
+func openConnection(config *bigQueryConfig, extra []option.ClientOption) (driver.Conn, error) {
 	ctx := context.Background()
 
 	opts := []option.ClientOption{option.WithScopes(config.scopes...)}
@@ -51,6 +87,7 @@ func (b bigQueryDriver) Open(uri string) (driver.Conn, error) {
 	if len(config.credentialJSON) != 0 {
 		opts = append(opts, option.WithCredentialsJSON([]byte(config.credentialJSON)))
 	}
+	opts = append(opts, extra...)
 
 	client, err := bigquery.NewClient(ctx, config.projectID, opts...)
 	if err != nil {
