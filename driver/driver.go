@@ -82,9 +82,11 @@ func openConnection(config *bigQueryConfig, extra []option.ClientOption) (driver
 		opts = append(opts, option.WithoutAuthentication())
 	}
 	if config.credentialFile != "" {
+		//lint:ignore SA1019 the deprecation is about credentials from an untrusted source; this one is named by the connection string, which the application supplies.
 		opts = append(opts, option.WithCredentialsFile(config.credentialFile))
 	}
 	if len(config.credentialJSON) != 0 {
+		//lint:ignore SA1019 the deprecation is about credentials from an untrusted source; this one is named by the connection string, which the application supplies.
 		opts = append(opts, option.WithCredentialsJSON([]byte(config.credentialJSON)))
 	}
 	opts = append(opts, extra...)
